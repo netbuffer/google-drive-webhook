@@ -1,0 +1,35 @@
+# ==========================================
+# google-drive-webhook 工程级编辑器格式约定
+# ==========================================
+# 只约束编辑器行为（缩进、换行、编码等）；
+# Git 入库/检出侧换行统一由 .gitattributes 负责。
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Python 遵循 PEP 8：4 空格缩进
+[*.py]
+indent_size = 4
+max_line_length = 100
+
+# Markdown 保留行尾两个空格作为硬换行
+[*.{md,markdown}]
+trim_trailing_whitespace = false
+
+# JSON / YAML / TOML 统一 2 空格
+[*.{json,yml,yaml,toml}]
+indent_size = 2
+
+# Windows 脚本保持 CRLF，避免终端解析异常
+[*.{ps1,cmd,bat}]
+end_of_line = crlf
+
+[Makefile]
+indent_style = tab

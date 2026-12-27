@@ -1,0 +1,34 @@
+# 私有业务逻辑、规则、接口地址与凭据 —— 绝不提交
+private/
+*.bundle
+*.bundle.key
+.env
+.env.*
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE 与本机智能体工作区数据
+.idea/
+.vscode/
+.workbuddy/
+
+# 本地日志与运行态目录
+*.log
+.runtime-logs/
+gdw_state/
+
+# 操作系统文件
+.DS_Store
+Thumbs.db

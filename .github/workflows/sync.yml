@@ -1,0 +1,66 @@
+# 公开的轻量调度入口。
+#
+# 本文件刻意不含业务逻辑：没有 Drive 查询、文件 ID、处理规则或目标地址。
+# 这些全部由本机 `python scripts/pack_job.py` 加密进 secrets.JOB_BUNDLE。
+#
+# 注意：GitHub Actions 的 `secrets` 不能用于 `if:` 表达式，
+# 因此触发者鉴权放在 src/bootstrap.py 解密 bundle 后执行（bundle.allowedActors）。
+
+name: Drive Bridge Sync
+
+on:
+  schedule:
+    # GitHub 按 UTC 求值：10:50 UTC = 北京时间 18:50
+    - cron: "50 10 * * *"
+  workflow_dispatch:
+    inputs:
+      trigger_source:
+        description: "触发来源标记（外部定时器传 cron-job.org，便于通知区分）"
+        required: false
+        default: ""
+  repository_dispatch:
+    types: [gdw-sync]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gdw-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout public runtime
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install public runtime dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Collect runner egress IP
+        # 仅使用 B 站 zone 接口；仅供加密 job 组装钉钉通知，不打印到公开日志。
+        run: |
+          IP="$(curl -fsS --max-time 5 'https://api.bilibili.com/x/web-interface/zone' \
+            2>/dev/null | jq -r '.data.addr // empty' 2>/dev/null | tr -d '\r\n' || true)"
+          echo "RUNNER_EGRESS_IP=${IP:-unknown}" >> "$GITHUB_ENV"
+
+      - name: Run encrypted job bundle
+        env:
+          # 公开运行时只需这两个 bundle Secrets。
+          JOB_BUNDLE: ${{ secrets.JOB_BUNDLE }}
+          JOB_BUNDLE_KEY: ${{ secrets.JOB_BUNDLE_KEY }}
+          # Google 服务账号凭据（只读权限）。
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          # 外部定时器通过 workflow_dispatch inputs 标记来源。
+          TRIGGER_SOURCE: ${{ github.event.inputs.trigger_source || '' }}
+        run: python -m src.bootstrap
