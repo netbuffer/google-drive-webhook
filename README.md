@@ -107,7 +107,8 @@ flowchart TB
 ├── requirements.txt          # 📋 运行时依赖
 ├── requirements-dev.txt      # 🧰 开发/CI 依赖
 ├── LICENSE                   # 📄 MIT
-└── README.md                 # 📖 本文件
+├── README.md                 # 📖 本文件（面向人类读者）
+└── AGENTS.md                 # 🤖 给 AI 智能体的协作规范与红线
 ```
 
 **为什么这样划分** 🧩
@@ -246,6 +247,8 @@ client.post_file("/<远程路径>", filename, raw, content_type, **params)
   ruff check .
   python -m pytest -q tests
   ```
+
+- 🤖 **AI 协作**：在本仓库中使用 AI 智能体时，请先阅读 [AGENTS.md](AGENTS.md)（公开/私有边界、日志脱敏与验收门禁）。
 
 ---
 
