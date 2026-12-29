@@ -8,6 +8,10 @@
 
 name: Drive Bridge Sync
 
+# 在 Actions 列表直接标出触发来源，避免把 cron-job.org 的
+# workflow_dispatch 误看成人工手动运行（actor 会显示为所用 PAT 的账号）。
+run-name: Drive Bridge Sync · ${{ github.event.inputs.trigger_source || github.event_name }}
+
 on:
   schedule:
     # GitHub 按 UTC 求值：10:50 UTC = 北京时间 18:50
